@@ -1,0 +1,5 @@
+/bin/
+/run/
+*.token
+.claude/settings.local.json
+CLAUDE.md

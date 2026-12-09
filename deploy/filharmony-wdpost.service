@@ -1,0 +1,18 @@
+# systemd user unit: cp to ~/.config/systemd/user/, then
+#   systemctl --user daemon-reload && systemctl --user enable --now filharmony-wdpost
+# Restart only when none of our deadlines is open (wdpost "status" -> current_deadline).
+# The paths assume the checkout is in ~/filharmony/wdpost; adjust them if it is elsewhere.
+[Unit]
+Description=filharmony Window PoSt daemon
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/filharmony/wdpost
+ExecStart=%h/filharmony/wdpost/bin/filharmony-wdpost -config %h/filharmony/wdpost/run/wdpost.toml
+Restart=on-failure
+RestartSec=10s
+KillSignal=SIGINT
+TimeoutStopSec=2min
+
+[Install]
+WantedBy=default.target

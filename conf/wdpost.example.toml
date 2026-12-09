@@ -1,0 +1,40 @@
+# filharmony-wdpost configuration. Copy to run/wdpost.toml (git-ignored).
+#
+# Relative paths resolve against this file's directory. The ones below are
+# written for run/wdpost.toml in the layout
+#   <root>/filharmony/{common,wdpost,winpost,...}   the repos, side by side
+#   <root>/filharmony/run/{tokens,params,parents}   shared by the daemons
+#   <root>/filosophy                                the fm-* binaries
+# so "../../run" is <root>/filharmony/run and "../../../filosophy" is
+# <root>/filosophy.
+
+name = "host1"
+state_dir = "state"          # state.json, wpost.jsonl, jobs/, wdpost.lock
+enabled_at_start = true      # only for a new state dir; pause/resume persist
+
+[node]
+api_url = "http://127.0.0.1:1234/rpc/v1"
+token_file = "../../run/tokens/node"       # read/write/sign token of the Lotus node (0600)
+network = "dragonfly"
+network_version = 29         # actor params are v19; writes are refused on any other
+
+[miner]
+actor = ""                   # t0XXXX, set once the admin sealer created the miner
+
+[storage]
+# Every sealer's sectors dir as mounted here; each holds <n>/sealed and <n>/cache.
+sectors_dirs = ["~/filecoin/miner-data/sectors"]
+bin_dir = "../../../filosophy/bin"
+params_dir = "../../run/params"
+parents_dir = "../../run/parents"
+
+[limits]
+max_wpost_fee_fil = "0.1"    # per Window PoSt or recovery message
+
+[wait]
+confidence = 1
+timeout = "10m"
+
+[control]
+listen = "127.0.0.1:8701"    # or unix:///path/wdpost.sock
+token_file = "../../run/tokens/wdpost"     # bearer token for the control protocol (0600)
