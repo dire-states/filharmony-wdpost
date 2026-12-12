@@ -93,6 +93,7 @@ func New(cfg *Config, ch *chain.Chain) (*Daemon, error) {
 		lock.Close()
 		return nil, err
 	}
+	jobs.SetEnv(cfg.Tasks.Env)
 	d := &Daemon{cfg: cfg, ch: ch, jobs: jobs, sectors: post.Sectors{Dirs: cfg.Storage.SectorsDirs}, dir: cfg.StateDir, lock: lock, base: context.Background()}
 	err = store.ReadJSON(d.path("state.json"), &d.state)
 	switch {
@@ -214,6 +215,7 @@ type Status struct {
 	HeadSeenAgo  string         `json:"head_seen_ago,omitempty"`
 	Deadline     *Schedule      `json:"current_deadline,omitempty"`
 	SectorsDirs  []string       `json:"sectors_dirs"`
+	TaskEnv      []string       `json:"task_env,omitempty"` // names of the [tasks] env variables, not their values
 	RecentRecord []*Record      `json:"recent"`
 }
 
@@ -221,7 +223,7 @@ type Status struct {
 func (d *Daemon) Status() *Status {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	st := &Status{Enabled: d.state.WPoSt.Enabled, Switch: d.state.WPoSt, Running: d.running, Busy: d.busy.Load(), Deadline: d.lastDeadline.Load(), SectorsDirs: d.cfg.Storage.SectorsDirs}
+	st := &Status{Enabled: d.state.WPoSt.Enabled, Switch: d.state.WPoSt, Running: d.running, Busy: d.busy.Load(), Deadline: d.lastDeadline.Load(), SectorsDirs: d.cfg.Storage.SectorsDirs, TaskEnv: d.cfg.Tasks.EnvKeys()}
 	if a, err := d.ch.Actor(); err == nil {
 		st.Actor = a.String()
 	}

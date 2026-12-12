@@ -20,9 +20,11 @@ type Config struct {
 	// that the persisted switch (pause/resume) wins. Default true.
 	EnabledAtStart *bool `toml:"enabled_at_start"`
 
-	Node    config.Node    `toml:"node"`
-	Miner   MinerConfig    `toml:"miner"`
-	Storage StorageConfig  `toml:"storage"`
+	Node    config.Node   `toml:"node"`
+	Miner   MinerConfig   `toml:"miner"`
+	Storage StorageConfig `toml:"storage"`
+	// Tasks adds variables to the fm-* tasks' environment (GPU settings).
+	Tasks   config.Tasks   `toml:"tasks"`
 	Limits  LimitsConfig   `toml:"limits"`
 	Wait    config.Wait    `toml:"wait"`
 	Control config.Control `toml:"control"`
@@ -67,6 +69,9 @@ func LoadConfig(path string) (*Config, error) {
 func loadConfig(path string) (*Config, error) {
 	var c Config
 	if err := config.Decode(path, &c); err != nil {
+		return nil, err
+	}
+	if err := c.Tasks.Check(); err != nil {
 		return nil, err
 	}
 	base := filepath.Dir(path)

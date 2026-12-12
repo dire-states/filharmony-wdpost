@@ -42,6 +42,8 @@ The daemon sends two methods to its own miner actor, `SubmitWindowedPoSt` and `D
   chmod 600 ../run/tokens/wdpost
   ```
 
+`[tasks] env` in the config adds variables to the environment of the fm-* tasks, over the daemon's own: the place for the proofs library's GPU settings, which `../filosophy/README.md` lists. The status shows their names. For GPU proving the fm-* binaries must be built with `make FEATURES=cuda`; a GPU build that can't use the card carries on with the CPU: the proof is good but slow, and the job record then has `gpu_fallback` with the library's warning (`job_status`, `job_list`).
+
 ## Run
 
 ```sh

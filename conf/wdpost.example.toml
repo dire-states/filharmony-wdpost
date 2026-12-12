@@ -38,3 +38,18 @@ timeout = "10m"
 [control]
 listen = "127.0.0.1:8701"    # or unix:///path/wdpost.sock
 token_file = "../../run/tokens/wdpost"     # bearer token for the control protocol (0600)
+
+# --- Calibnet (or mainnet-sized sectors): what to change above ---------------
+# [node]     network = "calibrationnet"
+# [storage]  params_dir needs the 32 GiB Window PoSt params
+# [tasks]    the GPU settings below, with fm-* built by make FEATURES=cuda.
+#            Give every daemon of this host the same TMPDIR (or none): the proofs
+#            library keeps its GPU lock files there, and PoSt takes the GPU from
+#            a sealing proof only if both look in the same place.
+# Never set follow_sync_state on a public network: there a chain head behind
+# the clock means this node is behind.
+
+# Variables added to the environment of the fm-* tasks, over the daemon's own:
+# the proofs library's settings. Only their names show in the status.
+# [tasks]
+# env = { CUDA_VISIBLE_DEVICES = "0" }
